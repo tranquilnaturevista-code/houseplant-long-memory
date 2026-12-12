@@ -28,27 +28,32 @@ ENTRY = (
 )
 
 
-def main() -> None:
-    if not ENTRY.strip():
+def validate_entry(entry: str) -> None:
+    """Raise SystemExit unless *entry* satisfies the bounty gate."""
+    if not entry.strip():
         print("gate failure: entry is blank", file=sys.stderr)
         sys.exit(1)
-    if not 1 <= len(ENTRY) <= 200:
+    if not 1 <= len(entry) <= 200:
         print(
-            f"gate failure: entry is {len(ENTRY)} characters, "
+            f"gate failure: entry is {len(entry)} characters, "
             "must be 1-200",
             file=sys.stderr,
         )
         sys.exit(1)
-    if "\n" in ENTRY or "\r" in ENTRY:
+    if any(mark in entry for mark in ("\n", "\r", "\t")):
         print("gate failure: entry is not a single line", file=sys.stderr)
         sys.exit(1)
-    if ENTRY != ENTRY.strip():
+    if entry != entry.strip():
         print(
             "gate failure: entry has leading/trailing space",
             file=sys.stderr,
         )
         sys.exit(1)
-    ENTRY.encode("utf-8")
+    entry.encode("utf-8")
+
+
+def main() -> None:
+    validate_entry(ENTRY)
 
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
